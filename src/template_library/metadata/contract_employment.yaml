@@ -1,0 +1,238 @@
+name: contract_employment
+description: Employment agreement contract template
+category: contract
+version: "1.0.0"
+tags:
+  - legal
+  - employment
+  - hr
+  - contract
+
+parameters:
+  - name: start_date
+    type: date
+    required: true
+    description: "Employment start date"
+    examples:
+      - "2024-02-01"
+
+  - name: company_name
+    type: string
+    required: true
+    description: "Legal company name"
+    min_length: 2
+    max_length: 200
+    examples:
+      - "Acme Corporation"
+      - "Tech Startup LLC"
+
+  - name: company_type
+    type: string
+    required: true
+    description: "Company legal structure"
+    choices: ["corporation", "limited liability company", "partnership", "sole proprietorship"]
+    default: "corporation"
+    examples:
+      - "limited liability company"
+
+  - name: jurisdiction
+    type: string
+    required: true
+    description: "Legal jurisdiction/state"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "Delaware"
+      - "California"
+
+  - name: company_address
+    type: string
+    required: true
+    description: "Company's principal business address"
+    min_length: 10
+    max_length: 500
+    examples:
+      - "123 Business St, Suite 100, City, State 12345"
+
+  - name: employee_name
+    type: string
+    required: true
+    description: "Employee's full legal name"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "John Michael Doe"
+
+  - name: employee_address
+    type: string
+    required: true
+    description: "Employee's residential address"
+    min_length: 10
+    max_length: 500
+    examples:
+      - "456 Residential Ave, Apt 2B, City, State 67890"
+
+  - name: job_title
+    type: string
+    required: true
+    description: "Employee's job title"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "Software Engineer"
+      - "Marketing Manager"
+
+  - name: job_duties
+    type: list
+    required: true
+    description: "List of job duties and responsibilities"
+    min_length: 1
+    examples:
+      - ["Develop software applications", "Participate in code reviews", "Write technical documentation"]
+
+  - name: salary
+    type: float
+    required: true
+    description: "Base salary amount"
+    min_value: 0
+    examples:
+      - 75000.00
+      - 120000.00
+
+  - name: salary_period
+    type: string
+    required: true
+    description: "Salary payment period"
+    choices: ["year", "month", "week", "hour"]
+    default: "year"
+    examples:
+      - "year"
+      - "month"
+
+  - name: bonus_available
+    type: boolean
+    required: false
+    description: "Whether bonus is available"
+    default: false
+    examples:
+      - true
+      - false
+
+  - name: bonus_percentage
+    type: float
+    required: false
+    description: "Maximum bonus percentage of base salary"
+    min_value: 0
+    max_value: 100
+    default: 0
+    examples:
+      - 20.0
+      - 15.5
+
+  - name: benefits
+    type: list
+    required: true
+    description: "List of available benefits"
+    min_length: 1
+    examples:
+      - ["Health insurance", "401(k) plan", "Paid time off", "Professional development"]
+
+  - name: notice_period
+    type: integer
+    required: true
+    description: "Notice period in days for termination"
+    min_value: 1
+    max_value: 365
+    default: 30
+    examples:
+      - 30
+      - 60
+
+  - name: work_hours
+    type: integer
+    required: true
+    description: "Weekly work hours"
+    min_value: 1
+    max_value: 80
+    default: 40
+    examples:
+      - 40
+      - 35
+
+  - name: work_schedule
+    type: string
+    required: true
+    description: "Work schedule frequency"
+    choices: ["week", "day", "month"]
+    default: "week"
+    examples:
+      - "week"
+      - "day"
+
+  - name: remote_work
+    type: boolean
+    required: false
+    description: "Whether remote work is allowed"
+    default: false
+    examples:
+      - true
+      - false
+
+  - name: company_representative
+    type: string
+    required: true
+    description: "Name of company representative signing the contract"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "Jane Smith"
+      - "Robert Johnson"
+
+  - name: company_representative_title
+    type: string
+    required: true
+    description: "Title of company representative"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "CEO"
+      - "HR Director"
+
+usage_examples:
+  - description: "Standard full-time employment contract"
+    parameters:
+      start_date: "2024-02-01"
+      company_name: "Tech Corp LLC"
+      company_type: "limited liability company"
+      jurisdiction: "California"
+      company_address: "123 Tech Blvd, San Francisco, CA 94105"
+      employee_name: "John Doe"
+      employee_address: "456 Main St, Oakland, CA 94602"
+      job_title: "Software Engineer"
+      job_duties: ["Develop web applications", "Write tests", "Attend meetings"]
+      salary: 95000.00
+      salary_period: "year"
+      benefits: ["Health insurance", "401(k)", "PTO"]
+      notice_period: 30
+      work_hours: 40
+      work_schedule: "week"
+      company_representative: "Jane Smith"
+      company_representative_title: "CEO"
+    expected_output_contains: ["EMPLOYMENT AGREEMENT", "$95,000.00", "Software Engineer"]
+
+recommender_config:
+  context: "hr_automation"
+  priority: "high"
+  trigger_events: ["candidate_accepted", "contract_generation_requested"]
+  personalization_fields: ["job_title", "salary", "company_name"]
+
+rl_config:
+  reward_signals:
+    - contract_completion_rate
+    - time_to_signature
+    - compliance_score
+  action_space: ["generate_standard", "add_custom_clauses", "request_legal_review"]
+  state_features: ["employee_level", "department", "contract_complexity"]
+
+created_at: "2024-01-01T00:00:00Z"
+updated_at: "2024-01-01T00:00:00Z"

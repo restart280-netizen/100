@@ -1,0 +1,118 @@
+name: email_welcome
+description: Welcome email template for new user onboarding
+category: email
+version: "1.0.0"
+tags:
+  - onboarding
+  - welcome
+  - user-registration
+
+parameters:
+  - name: user_name
+    type: string
+    required: true
+    description: "The recipient's full name"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "John Doe"
+      - "Jane Smith"
+
+  - name: company
+    type: string
+    required: true
+    description: "Company name"
+    min_length: 2
+    max_length: 100
+    examples:
+      - "Acme Corp"
+      - "Tech Startup Inc"
+
+  - name: plan
+    type: string
+    required: true
+    description: "Subscription plan name"
+    choices: ["free", "basic", "premium", "enterprise"]
+    default: "basic"
+    examples:
+      - "premium"
+      - "basic"
+
+  - name: trial_days
+    type: integer
+    required: false
+    description: "Number of trial days remaining"
+    min_value: 0
+    max_value: 365
+    default: null
+    examples:
+      - 14
+      - 30
+
+  - name: setup_tasks
+    type: list
+    required: false
+    description: "List of setup tasks for the user"
+    default: null
+    examples:
+      - ["Complete your profile", "Add a payment method", "Invite team members"]
+
+  - name: support_email
+    type: email
+    required: false
+    description: "Support email address"
+    default: "support@example.com"
+    examples:
+      - "support@company.com"
+      - "help@service.com"
+
+  - name: join_date
+    type: date
+    required: false
+    description: "Date when user joined"
+    default: null
+    examples:
+      - "2024-01-15"
+
+  - name: billing_info
+    type: string
+    required: false
+    description: "Billing information"
+    default: null
+    examples:
+      - "Monthly billing"
+      - "Annual subscription"
+
+usage_examples:
+  - description: "Basic welcome email"
+    parameters:
+      user_name: "John Doe"
+      company: "Acme Corp"
+      plan: "premium"
+    expected_output_contains: ["Welcome to Acme Corp!", "John Doe", "premium plan"]
+
+  - description: "Welcome email with trial"
+    parameters:
+      user_name: "Jane Smith"
+      company: "Tech Startup"
+      plan: "basic"
+      trial_days: 14
+      setup_tasks: ["Complete profile", "Add payment method"]
+    expected_output_contains: ["14 days", "Complete profile", "basic subscription"]
+
+recommender_config:
+  context: "user_onboarding"
+  priority: "high"
+  trigger_events: ["user_registered", "subscription_upgraded"]
+  personalization_fields: ["user_name", "plan"]
+
+rl_config:
+  reward_signals:
+    - open_rate
+    - click_through_rate
+    - conversion_rate
+  action_space: ["send_immediately", "send_delayed", "skip"]
+  state_features: ["user_plan", "trial_remaining", "previous_engagement"]
+
+created_at: "2024-01-01T00:00:00Z"
+updated_at: "2024-01-01T00:00:00Z"

@@ -1,0 +1,47 @@
+🔔 {{ alert_type|upper }} ALERT
+
+{{ title }}
+
+{% if severity %}
+Severity: {{ severity }}{% if severity_color %} {{ severity_color }}{% endif %}
+{% endif %}
+
+{{ message }}
+
+{% if affected_services %}
+Affected Services:
+{% for service in affected_services %}
+• {{ service }}
+{% endfor %}
+{% endif %}
+
+{% if impact_details %}
+Impact Details:
+{{ impact_details }}
+{% endif %}
+
+{% if recommended_actions %}
+Recommended Actions:
+{% for action in recommended_actions %}
+{{ loop.index }}. {{ action }}
+{% endfor %}
+{% endif %}
+
+{% if technical_details %}
+Technical Details:
+```
+{{ technical_details }}
+```
+{% endif %}
+
+{% if contact_info %}
+For assistance, contact:
+{% for contact in contact_info %}
+• {{ contact.name }}: {{ contact.email }}{% if contact.phone %}, {{ contact.phone }}{% endif %}
+{% endfor %}
+{% endif %}
+
+---
+Alert ID: {{ alert_id }}
+Timestamp: {{ timestamp }}
+{% if source %}Source: {{ source }}{% endif %}

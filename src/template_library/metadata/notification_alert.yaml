@@ -1,0 +1,175 @@
+name: notification_alert
+description: System alert and notification template
+category: notification
+version: "1.0.0"
+tags:
+  - alerts
+  - monitoring
+  - notifications
+  - devops
+
+parameters:
+  - name: alert_type
+    type: string
+    required: true
+    description: "Type of alert (e.g., error, warning, info)"
+    choices: ["error", "warning", "info", "success", "critical"]
+    examples:
+      - "error"
+      - "warning"
+
+  - name: title
+    type: string
+    required: true
+    description: "Alert title or subject"
+    min_length: 3
+    max_length: 200
+    examples:
+      - "Database Connection Failed"
+      - "High CPU Usage Detected"
+
+  - name: severity
+    type: string
+    required: false
+    description: "Severity level of the alert"
+    choices: ["low", "medium", "high", "critical"]
+    default: "medium"
+    examples:
+      - "high"
+      - "critical"
+
+  - name: severity_color
+    type: string
+    required: false
+    description: "Color indicator for severity"
+    choices: ["🟢", "🟡", "🟠", "🔴"]
+    default: "🟡"
+    examples:
+      - "🔴"
+      - "🟠"
+
+  - name: message
+    type: string
+    required: true
+    description: "Main alert message"
+    min_length: 10
+    max_length: 1000
+    examples:
+      - "The primary database server is not responding to connection attempts."
+      - "CPU usage has exceeded 90% for more than 5 minutes."
+
+  - name: affected_services
+    type: list
+    required: false
+    description: "List of affected services or components"
+    default: null
+    examples:
+      - ["database", "api-gateway", "user-service"]
+
+  - name: impact_details
+    type: string
+    required: false
+    description: "Detailed impact description"
+    default: null
+    max_length: 2000
+    examples:
+      - "Users may experience slow response times and occasional timeouts."
+
+  - name: recommended_actions
+    type: list
+    required: false
+    description: "List of recommended actions to resolve the issue"
+    default: null
+    examples:
+      - ["Check database server status", "Verify network connectivity", "Restart application services"]
+
+  - name: technical_details
+    type: string
+    required: false
+    description: "Technical details for debugging"
+    default: null
+    max_length: 5000
+    examples:
+      - "Error: Connection timeout after 30 seconds\nEndpoint: db-primary:5432\nAttempt: 3/3"
+
+  - name: contact_info
+    type: list
+    required: false
+    description: "Contact information for support"
+    default: null
+    examples:
+      - [{"name": "On-call Engineer", "email": "oncall@company.com", "phone": "+1-555-0123"}]
+
+  - name: alert_id
+    type: string
+    required: true
+    description: "Unique alert identifier"
+    min_length: 3
+    max_length: 100
+    pattern: "^[A-Z0-9-]+$"
+    examples:
+      - "ALERT-2024-001"
+      - "DB-CONN-FAIL-123"
+
+  - name: timestamp
+    type: datetime
+    required: true
+    description: "Alert timestamp"
+    examples:
+      - "2024-01-15T10:30:00Z"
+
+  - name: source
+    type: string
+    required: false
+    description: "Alert source system or component"
+    default: null
+    examples:
+      - "monitoring-system"
+      - "application-logs"
+
+usage_examples:
+  - description: "Critical database alert"
+    parameters:
+      alert_type: "error"
+      title: "Database Connection Failed"
+      severity: "critical"
+      severity_color: "🔴"
+      message: "The primary database server is not responding to connection attempts."
+      affected_services: ["database", "api-gateway", "user-service"]
+      impact_details: "Users may experience login failures and data access issues."
+      recommended_actions: ["Check database server status", "Verify network connectivity", "Initiate failover to backup"]
+      technical_details: "Connection timeout after 30 seconds\nEndpoint: db-primary:5432\nAttempt: 3/3"
+      contact_info: [{"name": "DBA Team", "email": "dba@company.com", "phone": "+1-555-0123"}]
+      alert_id: "DB-CONN-FAIL-123"
+      timestamp: "2024-01-15T10:30:00Z"
+      source: "monitoring-system"
+    expected_output_contains: ["🔔 ERROR ALERT", "Database Connection Failed", "🔴 critical"]
+
+  - description: "Warning about high resource usage"
+    parameters:
+      alert_type: "warning"
+      title: "High CPU Usage Detected"
+      severity: "high"
+      message: "CPU usage has exceeded 90% for more than 5 minutes."
+      affected_services: ["web-server-01", "web-server-02"]
+      recommended_actions: ["Check running processes", "Scale up resources if needed"]
+      alert_id: "CPU-HIGH-456"
+      timestamp: "2024-01-15T14:45:00Z"
+    expected_output_contains: ["🔔 WARNING ALERT", "High CPU Usage Detected", "90%"]
+
+recommender_config:
+  context: "incident_management"
+  priority: "high"
+  trigger_events: ["system_alert", "threshold_exceeded", "service_down"]
+  personalization_fields: ["alert_type", "severity", "affected_services"]
+
+rl_config:
+  reward_signals:
+    - response_time
+    - resolution_time
+    - user_satisfaction
+  action_space: ["auto_escalate", "notify_team", "create_ticket", "auto_resolve"]
+  state_features: ["alert_severity", "service_impact", "time_of_day", "team_availability"]
+
+created_at: "2024-01-01T00:00:00Z"
+updated_at: "2024-01-01T00:00:00Z"
