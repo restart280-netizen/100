@@ -1,0 +1,55 @@
+"""Ingest service entrypoint."""
+
+import argparse
+import logging
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+
+def setup_logging(log_level: str = "INFO") -> None:
+    logging.basicConfig(
+        level=getattr(logging, log_level.upper()),
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stdout)],
+    )
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Ingest Service")
+    parser.add_argument(
+        "--env-file",
+        type=str,
+        default=".env",
+        help="Path to environment file (default: .env)",
+    )
+    parser.add_argument(
+        "--log-level",
+        type=str,
+        default="INFO",
+        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+        help="Logging level (default: INFO)",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    
+    env_file = Path(args.env_file)
+    if env_file.exists():
+        load_dotenv(env_file)
+    
+    setup_logging(args.log_level)
+    logger = logging.getLogger(__name__)
+    
+    logger.info("Starting Ingest Service...")
+    logger.info(f"Environment: {os.getenv('ENVIRONMENT', 'development')}")
+    
+    logger.info("Ingest Service is ready")
+
+
+if __name__ == "__main__":
+    main()
