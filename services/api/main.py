@@ -16,7 +16,7 @@ from .core.config import settings
 from .core.auth import verify_admin_token
 from .core.redis import redis_client
 from .models.database import init_db
-from .routers import channels, filters, health
+from .routers import channels, filters, health, metrics
 
 
 # Configure logging
@@ -238,6 +238,7 @@ async def general_exception_handler(request: Request, exc: Exception):
 app.include_router(health.router)
 app.include_router(channels.router, prefix=settings.api_prefix)
 app.include_router(filters.router, prefix=settings.api_prefix)
+app.include_router(metrics.router, prefix=f"{settings.api_prefix}/metrics", tags=["metrics"])
 
 
 @app.get("/")
@@ -251,7 +252,10 @@ async def root():
             "health": "/health",
             "docs": "/docs" if settings.debug else "disabled",
             "channels": f"{settings.api_prefix}/channels",
-            "filter_templates": f"{settings.api_prefix}/filters/templates"
+            "filter_templates": f"{settings.api_prefix}/filters/templates",
+            "metrics_summary": f"{settings.api_prefix}/metrics/summary",
+            "metrics_export": f"{settings.api_prefix}/metrics/export",
+            "metrics_prometheus": f"{settings.api_prefix}/metrics/prometheus"
         }
     }
 
@@ -269,7 +273,10 @@ async def api_info():
             "filter_templates_crud": True,
             "ingest_signaling": True,
             "authentication": True,
-            "observability": True
+            "observability": True,
+            "metrics_export": True,
+            "csv_streaming": True,
+            "prometheus_integration": settings.metrics_enabled
         }
     }
 

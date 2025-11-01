@@ -108,6 +108,35 @@ class MetricsCollector:
             registry=self.registry
         )
         
+        # Business metrics
+        self.vacancies_total = Counter(
+            "vacancies_total",
+            "Total number of vacancies processed",
+            ["service", "status"],
+            registry=self.registry
+        )
+        
+        self.duplicates_total = Counter(
+            "duplicates_total",
+            "Total number of duplicates found",
+            ["service"],
+            registry=self.registry
+        )
+        
+        self.notifications_total = Counter(
+            "notifications_total",
+            "Total number of notifications sent",
+            ["service", "status"],
+            registry=self.registry
+        )
+        
+        self.matches_total = Counter(
+            "matches_total",
+            "Total number of matches made",
+            ["service", "status"],
+            registry=self.registry
+        )
+        
         # Set initial service info
         self.service_info.info({
             "service": self.service_name,
@@ -155,6 +184,22 @@ class MetricsCollector:
     def update_heartbeat(self):
         """Update heartbeat timestamp."""
         self.heartbeat.labels(service=self.service_name).set(time.time())
+    
+    def increment_vacancies_total(self, status: str = "processed"):
+        """Increment vacancies counter."""
+        self.vacancies_total.labels(service=self.service_name, status=status).inc()
+    
+    def increment_duplicates_total(self):
+        """Increment duplicates counter."""
+        self.duplicates_total.labels(service=self.service_name).inc()
+    
+    def increment_notifications_total(self, status: str = "sent"):
+        """Increment notifications counter."""
+        self.notifications_total.labels(service=self.service_name, status=status).inc()
+    
+    def increment_matches_total(self, status: str = "created"):
+        """Increment matches counter."""
+        self.matches_total.labels(service=self.service_name, status=status).inc()
     
     def start_metrics_server(self, port: int = None):
         """Start Prometheus metrics HTTP server."""

@@ -10,44 +10,45 @@ class Settings(BaseSettings):
     """Application settings."""
     
     # Service Configuration
-    service_name: str = Field(default="admin-api", env="SERVICE_NAME")
-    service_version: str = Field(default="1.0.0", env="SERVICE_VERSION")
-    environment: str = Field(default="development", env="ENVIRONMENT")
-    debug: bool = Field(default=False, env="DEBUG")
+    service_name: str = Field(default="admin-api")
+    service_version: str = Field(default="1.0.0")
+    environment: str = Field(default="development")
+    debug: bool = Field(default=False)
     
     # API Configuration
-    api_host: str = Field(default="0.0.0.0", env="API_HOST")
-    api_port: int = Field(default=8000, env="API_PORT")
-    api_prefix: str = Field(default="/api/v1", env="API_PREFIX")
+    api_host: str = Field(default="0.0.0.0")
+    api_port: int = Field(default=8000)
+    api_prefix: str = Field(default="/api/v1")
     
     # Database Configuration
-    database_url: str = Field(default="sqlite:///./admin.db", env="DATABASE_URL")
-    database_echo: bool = Field(default=False, env="DATABASE_ECHO")
+    database_url: str = Field(default="sqlite:///./admin.db")
+    database_echo: bool = Field(default=False)
     
     # Redis Configuration
-    redis_url: str = Field(default="redis://localhost:6379", env="REDIS_URL")
+    redis_url: str = Field(default="redis://localhost:6379")
     
     # Authentication Configuration
-    admin_token: str = Field("dev-admin-token", env="ADMIN_TOKEN")
-    allowed_user_ids: List[str] = Field(default_factory=list, env="ALLOWED_USER_IDS")
+    admin_token: str = Field(default="dev-admin-token")
+    allowed_user_ids: List[str] = Field(default_factory=list)
     
     # CORS Configuration
-    cors_origins: List[str] = Field(default_factory=lambda: ["*"], env="CORS_ORIGINS")
-    cors_allow_credentials: bool = Field(default=True, env="CORS_ALLOW_CREDENTIALS")
-    cors_allow_methods: List[str] = Field(default_factory=lambda: ["*"], env="CORS_ALLOW_METHODS")
-    cors_allow_headers: List[str] = Field(default_factory=lambda: ["*"], env="CORS_ALLOW_HEADERS")
+    cors_origins: List[str] = Field(default_factory=lambda: ["*"])
+    cors_allow_credentials: bool = Field(default=True)
+    cors_allow_methods: List[str] = Field(default_factory=lambda: ["*"])
+    cors_allow_headers: List[str] = Field(default_factory=lambda: ["*"])
     
     # Logging Configuration
-    log_level: str = Field(default="INFO", env="LOG_LEVEL")
-    log_json: bool = Field(default=True, env="LOG_JSON")
+    log_level: str = Field(default="INFO")
+    log_json: bool = Field(default=True)
     
     # Metrics Configuration
-    metrics_enabled: bool = Field(default=True, env="METRICS_ENABLED")
-    metrics_port: int = Field(default=8001, env="METRICS_PORT")
+    metrics_enabled: bool = Field(default=True)
+    metrics_port: int = Field(default=8001)
     
-    class Config:
-        env_file = ".env"
-        case_sensitive = False
+    model_config = {
+        "env_file": ".env",
+        "case_sensitive": False
+    }
 
 
 # Global settings instance
