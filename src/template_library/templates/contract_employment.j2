@@ -1,0 +1,45 @@
+EMPLOYMENT AGREEMENT
+
+This Employment Agreement ("Agreement") is made and entered into on {{ start_date }} ("Effective Date") by and between:
+
+{{ company_name }} ("Company"), a {{ company_type }} organized under the laws of {{ jurisdiction }}, with its principal place of business at {{ company_address }}
+
+AND
+
+{{ employee_name }} ("Employee"), residing at {{ employee_address }}
+
+1. POSITION AND DUTIES
+Company hereby employs Employee as {{ job_title }}. Employee shall perform such duties and responsibilities as may be assigned by Company, including but not limited to: {% for duty in job_duties %}{{ duty }}{% if not loop.last %}; {% else %}.{% endif %}{% endfor %}
+
+2. COMPENSATION
+Base Salary: Company shall pay Employee a base salary of ${{ salary }} per {{ salary_period }}, payable in accordance with Company's standard payroll schedule.
+
+{% if bonus_available %}
+Bonus: Employee may be eligible for performance-based bonuses up to {{ bonus_percentage }}% of base salary, subject to Company's discretion and achievement of specified performance metrics.
+{% endif %}
+
+3. BENEFITS
+Employee shall be entitled to participate in Company's benefit programs, including:
+{% for benefit in benefits %}
+- {{ benefit }}
+{% endfor %}
+
+4. TERM AND TERMINATION
+This Agreement shall commence on the Effective Date and shall continue until terminated by either party with {{ notice_period }} days' written notice.
+
+5. WORK SCHEDULE
+Employee's work schedule shall be {{ work_hours }} hours per {{ work_schedule }}, {% if remote_work %}with the option to work remotely.{% else %}at the company's premises.{% endif %}
+
+6. CONFIDENTIALITY
+Employee agrees to maintain the confidentiality of all proprietary information and trade secrets of Company, both during and after employment.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+_________________________
+{{ company_representative }}
+{{ company_representative_title }}
+Company
+
+_________________________
+{{ employee_name }}
+Employee
