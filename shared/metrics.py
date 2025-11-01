@@ -13,7 +13,8 @@ class MetricsCollector:
     def __init__(
         self,
         service_name: str = None,
-        registry: CollectorRegistry = None
+        registry: CollectorRegistry = None,
+        use_global_registry: bool = True
     ):
         """
         Initialize metrics collector.
@@ -21,9 +22,17 @@ class MetricsCollector:
         Args:
             service_name: Name of the service for metric labels
             registry: Custom registry (defaults to global REGISTRY)
+            use_global_registry: Whether to use the global registry
         """
         self.service_name = service_name or os.getenv("SERVICE_NAME", "unknown")
-        self.registry = registry or REGISTRY
+        
+        if registry:
+            self.registry = registry
+        elif use_global_registry:
+            self.registry = REGISTRY
+        else:
+            # Create a new isolated registry for testing
+            self.registry = CollectorRegistry()
         
         # Common labels for all metrics
         self.common_labels = {"service": self.service_name}
@@ -199,16 +208,17 @@ def get_metrics_collector() -> MetricsCollector:
     return _metrics_collector
 
 
-def initialize_metrics(service_name: str = None, start_server: bool = True):
+def initialize_metrics(service_name: str = None, start_server: bool = True, use_global_registry: bool = True):
     """
     Initialize metrics for the current service.
     
     Args:
         service_name: Name of the service
         start_server: Whether to start the metrics HTTP server
+        use_global_registry: Whether to use the global Prometheus registry
     """
     global _metrics_collector
-    _metrics_collector = MetricsCollector(service_name)
+    _metrics_collector = MetricsCollector(service_name, use_global_registry=use_global_registry)
     
     if start_server and os.getenv("METRICS_ENABLED", "true").lower() == "true":
         _metrics_collector.start_metrics_server()

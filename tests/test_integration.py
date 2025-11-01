@@ -14,6 +14,11 @@ class TestIntegration:
     
     def test_full_observability_setup(self):
         """Test setting up the complete observability stack."""
+        # Reset global state for test
+        import shared.metrics, shared.health
+        shared.metrics._metrics_collector = None
+        shared.health._health_manager = None
+        
         # Configure environment
         with patch.dict('os.environ', {
             'SERVICE_NAME': 'test-service',
@@ -26,7 +31,7 @@ class TestIntegration:
             logger = get_logger("test")
             
             # Initialize metrics
-            initialize_metrics("test-service", start_server=False)
+            initialize_metrics("test-service", start_server=False, use_global_registry=False)
             metrics = get_metrics_collector()
             
             # Initialize health
@@ -43,13 +48,17 @@ class TestIntegration:
     @pytest.mark.asyncio
     async def test_logging_and_metrics_integration(self):
         """Test integration between logging and metrics."""
+        # Reset global state for test
+        import shared.metrics
+        shared.metrics._metrics_collector = None
+        
         with patch.dict('os.environ', {
             'SERVICE_NAME': 'integration-test',
             'METRICS_ENABLED': 'false'
         }, clear=True):
             # Setup
             configure_logging()
-            initialize_metrics("integration-test", start_server=False)
+            initialize_metrics("integration-test", start_server=False, use_global_registry=False)
             
             logger = get_logger("test")
             metrics = get_metrics_collector()
@@ -68,13 +77,18 @@ class TestIntegration:
     @pytest.mark.asyncio
     async def test_health_check_integration(self):
         """Test health check integration with mock Redis."""
+        # Reset global state for test
+        import shared.metrics, shared.health
+        shared.metrics._metrics_collector = None
+        shared.health._health_manager = None
+        
         with patch.dict('os.environ', {
             'SERVICE_NAME': 'health-test',
             'METRICS_ENABLED': 'false'
         }, clear=True):
             # Setup
             configure_logging()
-            initialize_metrics("health-test", start_server=False)
+            initialize_metrics("health-test", start_server=False, use_global_registry=False)
             initialize_health("health-test", enable_heartbeat=False)
             
             health_manager = get_health_manager()
@@ -98,6 +112,11 @@ class TestIntegration:
     @pytest.mark.asyncio
     async def test_service_simulation(self):
         """Test simulating a complete service lifecycle."""
+        # Reset global state for test
+        import shared.metrics, shared.health
+        shared.metrics._metrics_collector = None
+        shared.health._health_manager = None
+        
         with patch.dict('os.environ', {
             'SERVICE_NAME': 'simulated-service',
             'LOG_LEVEL': 'INFO',
@@ -106,7 +125,7 @@ class TestIntegration:
         }, clear=True):
             # Initialize observability
             configure_logging()
-            initialize_metrics("simulated-service", start_server=False)
+            initialize_metrics("simulated-service", start_server=False, use_global_registry=False)
             initialize_health("simulated-service", enable_heartbeat=False)
             
             logger = get_logger("service")

@@ -13,7 +13,7 @@ class TestMetricsCollector:
     def test_metrics_collector_initialization(self):
         """Test MetricsCollector initialization."""
         with patch.dict('os.environ', {'SERVICE_NAME': 'test-service'}, clear=True):
-            collector = MetricsCollector()
+            collector = MetricsCollector(use_global_registry=False)
             
             assert collector.service_name == 'test-service'
             assert collector.message_counter is not None
@@ -22,13 +22,13 @@ class TestMetricsCollector:
     
     def test_metrics_collector_with_params(self):
         """Test MetricsCollector with custom parameters."""
-        collector = MetricsCollector(service_name='custom-service')
+        collector = MetricsCollector(service_name='custom-service', use_global_registry=False)
         
         assert collector.service_name == 'custom-service'
     
     def test_increment_message_counter(self):
         """Test incrementing message counter."""
-        collector = MetricsCollector()
+        collector = MetricsCollector(use_global_registry=False)
         
         # Should not raise an exception
         collector.increment_message_counter()
@@ -37,7 +37,7 @@ class TestMetricsCollector:
     
     def test_increment_error_counter(self):
         """Test incrementing error counter."""
-        collector = MetricsCollector()
+        collector = MetricsCollector(use_global_registry=False)
         
         # Should not raise an exception
         collector.increment_error_counter()
@@ -45,7 +45,7 @@ class TestMetricsCollector:
     
     def test_record_processing_duration(self):
         """Test recording processing duration."""
-        collector = MetricsCollector()
+        collector = MetricsCollector(use_global_registry=False)
         
         # Should not raise an exception
         collector.record_processing_duration(0.123)
@@ -53,7 +53,7 @@ class TestMetricsCollector:
     
     def test_update_heartbeat(self):
         """Test updating heartbeat."""
-        collector = MetricsCollector()
+        collector = MetricsCollector(use_global_registry=False)
         
         # Should not raise an exception
         collector.update_heartbeat()
@@ -64,7 +64,7 @@ class TestMetricsContext:
     
     def test_metrics_context(self):
         """Test MetricsContext context manager."""
-        collector = MetricsCollector()
+        collector = MetricsCollector(use_global_registry=False)
         
         with MetricsContext(collector, "processing"):
             # Simulate some work
@@ -79,6 +79,10 @@ class TestGlobalMetrics:
     
     def test_get_metrics_collector(self):
         """Test getting global metrics collector."""
+        # Reset global state for test
+        import shared.metrics
+        shared.metrics._metrics_collector = None
+        
         with patch.dict('os.environ', {'SERVICE_NAME': 'test-service'}, clear=True):
             collector = get_metrics_collector()
             
@@ -87,6 +91,10 @@ class TestGlobalMetrics:
     
     def test_initialize_metrics(self):
         """Test initializing global metrics."""
+        # Reset global state for test
+        import shared.metrics
+        shared.metrics._metrics_collector = None
+        
         with patch.dict('os.environ', {'METRICS_ENABLED': 'false'}, clear=True):
             # Should not raise an exception
-            initialize_metrics("test-service", start_server=False)
+            initialize_metrics("test-service", start_server=False, use_global_registry=False)
