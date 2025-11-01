@@ -1,0 +1,12 @@
+# Terraform Variables Configuration
+# Copy this file to terraform.tfvars and customize for your environment
+
+# AWS Configuration
+aws_region = "us-east-1"
+environment = "dev"
+project_name = "storage-infrastructure"
+
+# Data Retention Periods (in days)
+artifacts_bucket_retention_days = 365
+logs_bucket_retention_days = 90
+metrics_bucket_retention_days = 30
