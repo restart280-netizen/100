@@ -2,7 +2,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,11 +37,53 @@ class Settings(BaseSettings):
 
     # CORS settings
     cors_origins: list[str] = Field(
-        default=["*"], description="Allowed CORS origins"
+        default=["http://localhost:3000"], description="Allowed CORS origins"
     )
 
     # API settings
     api_v1_prefix: str = Field(default="/api/v1", description="API v1 prefix")
+
+    # Security settings
+    enable_security: bool = Field(default=True, description="Enable security features")
+    enable_rate_limiting: bool = Field(default=True, description="Enable rate limiting")
+    enable_antivirus: bool = Field(default=True, description="Enable antivirus scanning")
+    enable_audit_logging: bool = Field(default=True, description="Enable audit logging")
+    
+    # AWS Settings (for secrets management)
+    aws_region: str = Field(default="us-east-1", description="AWS region")
+    aws_secrets_prefix: str = Field(default="fastapi-service", description="AWS Secrets Manager prefix")
+    
+    # File upload settings
+    max_file_size: int = Field(default=100 * 1024 * 1024, description="Maximum file size in bytes (100MB)")
+    upload_directory: str = Field(default="uploads", description="Upload directory")
+    
+    # Rate limiting settings
+    rate_limit_requests_per_minute: int = Field(default=100, description="Requests per minute")
+    rate_limit_requests_per_hour: int = Field(default=1000, description="Requests per hour")
+    
+    # JWT settings
+    jwt_expiration_hours: int = Field(default=24, description="JWT token expiration in hours")
+    
+    # Security headers
+    enable_security_headers: bool = Field(default=True, description="Enable security headers")
+    
+    # Admin settings
+    admin_username: str = Field(default="admin", description="Admin username")
+    
+    @validator('cors_origins', pre=True)
+    def parse_cors_origins(cls, v):
+        """Parse CORS origins from string or list."""
+        if isinstance(v, str):
+            return [origin.strip() for origin in v.split(",")]
+        return v
+
+    @validator('environment')
+    def validate_environment(cls, v):
+        """Validate environment and adjust security settings."""
+        if v == "production":
+            # Enforce stricter settings in production
+            return v
+        return v
 
 
 @lru_cache

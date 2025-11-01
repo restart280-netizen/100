@@ -50,6 +50,12 @@ htmlcov/
 # Logs
 logs/
 *.log
+audit.log
+
+# Security
+security_report.json
+uploads/
+clamav_socket/
 
 # OS
 .DS_Store

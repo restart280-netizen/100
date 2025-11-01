@@ -1,15 +1,25 @@
 # FastAPI Service
 
-Async FastAPI core service with orchestration capabilities.
+Secure async FastAPI service with comprehensive security features and orchestration capabilities.
 
-## Features
+## 🔐 Security Features
+
+- **Authentication & Authorization**: JWT-based auth with RBAC
+- **Input Validation**: XSS, SQL injection, and path traversal prevention
+- **Rate Limiting**: Redis-based rate limiting with DDoS protection
+- **Antivirus Scanning**: ClamAV integration for file uploads
+- **Audit Logging**: Comprehensive security event logging
+- **Secrets Management**: AWS Secrets Manager integration
+- **Security Headers**: OWASP-recommended HTTP headers
+
+## 🚀 Core Features
 
 - **Async FastAPI** with uvicorn/uvloop for high performance
 - **Health Endpoints**: `/health`, `/health/ready`, `/health/live`
 - **Structured Logging** with loguru
 - **Configuration Management** with Pydantic Settings
 - **Docker Support** with Docker Compose
-- **Placeholder Routers** for chat, RAG, ingestion, and metrics
+- **API Routers** for chat, RAG, ingestion, and metrics
 
 ## Prerequisites
 
@@ -82,12 +92,25 @@ cp .env.example .env
 - `GET /health/ready` - Readiness probe (Kubernetes)
 - `GET /health/live` - Liveness probe (Kubernetes)
 
-### API v1 Endpoints (Placeholders)
+### Authentication
 
-- `POST /api/v1/chat` - Chat orchestration
-- `POST /api/v1/rag/query` - RAG query
-- `POST /api/v1/ingestion` - Data ingestion
-- `GET /api/v1/metrics` - Metrics
+- `POST /api/v1/auth/login` - User authentication
+- `POST /api/v1/auth/verify-token` - JWT token verification
+- `POST /api/v1/auth/api-key/validate` - API key validation
+
+### API v1 Endpoints (Secure)
+
+- `POST /api/v1/chat` - Secure chat orchestration (requires auth)
+- `POST /api/v1/rag/query` - RAG query (requires auth)
+- `POST /api/v1/ingestion/text` - Text data ingestion (requires auth)
+- `POST /api/v1/ingestion/file` - File upload with antivirus scan (requires auth)
+- `GET /api/v1/metrics` - Metrics (requires auth)
+
+### Admin Endpoints
+
+- `GET /admin/status` - System status (admin only)
+- `GET /admin/audit-logs` - Audit logs (admin only)
+- `POST /admin/action` - Admin actions (admin only)
 
 ## Testing
 
@@ -98,9 +121,49 @@ poetry run pytest
 # Run with coverage
 poetry run pytest --cov=src/app --cov-report=html
 
+# Run security tests
+python scripts/security_test.py
+
 # Run specific test file
 poetry run pytest tests/test_health.py
 ```
+
+## 🔒 Security Documentation
+
+For detailed security information, see:
+- **[Security README](SECURITY_README.md)** - Comprehensive security guide
+- **[Threat Model](THREAT_MODEL.md)** - Security threat assessment
+- **[Security Tests](tests/test_security.py)** - Security test suite
+
+## 🛡️ Quick Security Setup
+
+1. **Copy environment configuration**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Start with security services**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Run security validation**
+   ```bash
+   python scripts/security_test.py
+   ```
+
+4. **Test authentication**
+   ```bash
+   # Get JWT token
+   curl -X POST "http://localhost:8000/api/v1/auth/login" \
+        -d "username=admin&password=admin"
+   
+   # Use token for protected endpoint
+   curl -X POST "http://localhost:8000/api/v1/chat/" \
+        -H "Authorization: Bearer <token>" \
+        -H "Content-Type: application/json" \
+        -d '{"message": "Hello, secure world!"}'
+   ```
 
 ## Development
 
@@ -111,18 +174,33 @@ poetry run pytest tests/test_health.py
 ├── src/
 │   └── app/
 │       ├── __init__.py
-│       ├── main.py              # FastAPI app initialization
-│       ├── config.py            # Settings management
+│       ├── main.py              # FastAPI app initialization with security
+│       ├── config.py            # Settings management with security config
 │       ├── logging_config.py    # Logging setup
+│       ├── security/            # 🔐 Security modules
+│       │   ├── __init__.py
+│       │   ├── auth.py          # Authentication & authorization
+│       │   ├── validation.py    # Input validation & sanitization
+│       │   ├── rate_limiting.py # Rate limiting & DDoS protection
+│       │   ├── antivirus.py     # ClamAV integration
+│       │   ├── audit.py         # Audit logging
+│       │   └── secrets.py       # Secrets management
 │       └── routers/
 │           ├── health.py        # Health endpoints
-│           ├── chat.py          # Chat orchestration (placeholder)
+│           ├── auth.py          # Authentication endpoints
+│           ├── admin.py         # Admin endpoints
+│           ├── chat.py          # Secure chat orchestration
 │           ├── rag.py           # RAG endpoints (placeholder)
-│           ├── ingestion.py     # Ingestion endpoints (placeholder)
+│           ├── ingestion.py     # Secure ingestion endpoints
 │           └── metrics.py       # Metrics endpoints (placeholder)
 ├── tests/
 │   ├── test_health.py
-│   └── test_settings.py
+│   ├── test_settings.py
+│   └── test_security.py        # 🛡️ Security test suite
+├── scripts/
+│   └── security_test.py        # 🔒 Security validation script
+├── SECURITY_README.md           # 📚 Security documentation
+├── THREAT_MODEL.md              # 🎯 Threat assessment
 ├── Dockerfile
 ├── docker-compose.yml
 ├── pyproject.toml
