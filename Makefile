@@ -84,7 +84,7 @@ dev-api:
     SERVICE_NAME=api LOG_LEVEL=INFO LOG_JSON=false METRICS_PORT=8001 API_PORT=8000 REDIS_URL=redis://localhost:6379 python -m services.api
 
 dev-bot:
-    SERVICE_NAME=bot LOG_LEVEL=INFO LOG_JSON=false METRICS_PORT=8003 REDIS_URL=redis://localhost:6379 python -m services.bot
+    SERVICE_NAME=telegram-bot LOG_LEVEL=INFO LOG_JSON=false METRICS_PORT=8003 REDIS_URL=redis://localhost:6379 python run_bot.py
 
 dev-worker:
     SERVICE_NAME=worker LOG_LEVEL=INFO LOG_JSON=false METRICS_PORT=8005 REDIS_URL=redis://localhost:6379 python -m services.worker

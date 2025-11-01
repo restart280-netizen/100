@@ -53,19 +53,29 @@ services:
       context: .
       dockerfile: Dockerfile
     command: >
-      sh -c "python -c 'import uvicorn; uvicorn.run(\"services.bot:app\", host=\"0.0.0.0\", port=8002)' &
-               python -m services.bot"
+      sh -c "python -c 'import uvicorn; uvicorn.run(\"services.bot.main:app\", host=\"0.0.0.0\", port=8002)' &
+               python run_bot.py"
     ports:
       - "8002:8002"  # Bot health port
       - "8003:8003"  # Bot metrics port
     environment:
-      - SERVICE_NAME=bot
+      - SERVICE_NAME=telegram-bot
       - SERVICE_VERSION=1.0.0
       - LOG_LEVEL=INFO
       - LOG_JSON=true
       - METRICS_ENABLED=true
       - METRICS_PORT=8003
       - REDIS_URL=redis://redis:6379
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_ADMIN_IDS=${TELEGRAM_ADMIN_IDS}
+      - DATABASE_URL=sqlite:///./bot.db
+      - TELEGRAM_POLLING_TIMEOUT=30
+      - TELEGRAM_POLLING_RETRY_DELAY=5
+      - RATE_LIMIT_ENABLED=true
+      - RATE_LIMIT_REQUESTS_PER_MINUTE=20
+      - RATE_LIMIT_BURST_SIZE=5
+      - NOTIFICATION_CHECK_INTERVAL=60
+      - MAX_NOTIFICATIONS_PER_BATCH=10
     depends_on:
       redis:
         condition: service_healthy
