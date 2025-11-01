@@ -1,0 +1,15 @@
+apiVersion: v2
+name: app
+description: A Helm chart for deploying the application
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - application
+  - microservice
+home: https://github.com/yourorg/app
+sources:
+  - https://github.com/yourorg/app
+maintainers:
+  - name: DevOps Team
+    email: devops@yourcompany.com

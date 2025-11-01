@@ -1,0 +1,59 @@
+# Test environment configuration
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${APP_NAME:-app}:test
+    container_name: ${APP_NAME:-app}-test
+    environment:
+      - NODE_ENV=test
+      - PORT=3000
+      - DATABASE_URL=postgresql://appuser:testpassword@postgres-test:5432/app_test
+      - REDIS_URL=redis://:testpassword@redis-test:6379
+    ports:
+      - "3000:3000"
+    networks:
+      - test-network
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: ${APP_NAME:-app}-postgres-test
+    environment:
+      - POSTGRES_DB=app_test
+      - POSTGRES_USER=appuser
+      - POSTGRES_PASSWORD=testpassword
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d app_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: ${APP_NAME:-app}-redis-test
+    command: redis-server --requirepass testpassword
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+networks:
+  test-network:
+    driver: bridge
