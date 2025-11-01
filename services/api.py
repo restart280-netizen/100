@@ -19,7 +19,8 @@ configure_logging()
 logger = get_logger(__name__)
 
 # Initialize observability
-initialize_metrics("api", start_server=True)
+metrics_enabled = os.getenv("METRICS_ENABLED", "true").lower() == "true"
+initialize_metrics("api", start_server=metrics_enabled, use_global_registry=metrics_enabled)
 initialize_health("api", enable_heartbeat=True)
 
 # Get global instances
