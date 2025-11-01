@@ -19,6 +19,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # Virtual environments
 venv/
@@ -26,7 +27,10 @@ env/
 ENV/
 .venv
 
-# IDE
+# Poetry
+poetry.lock
+
+# IDEs
 .vscode/
 .idea/
 *.swp
@@ -43,5 +47,10 @@ ENV/
 htmlcov/
 .tox/
 
-# Docker
+# Logs
+logs/
 *.log
+
+# OS
+.DS_Store
+Thumbs.db

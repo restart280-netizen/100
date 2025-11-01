@@ -1,0 +1,42 @@
+[tool.poetry]
+name = "fastapi-telegram-rag-service"
+version = "0.1.0"
+description = "FastAPI service with Telegram bot and RAG integration"
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+packages = [{include = "app", from = "src"}, {include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.104.1"
+uvicorn = {extras = ["standard"], version = "^0.24.0"}
+pydantic = "^2.5.0"
+pydantic-settings = "^2.1.0"
+python-dotenv = "^1.0.0"
+loguru = "^0.7.2"
+aiogram = "^3.3.0"
+httpx = "^0.25.2"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.3"
+pytest-asyncio = "^0.21.1"
+httpx = "^0.25.1"
+pytest-cov = "^4.1.0"
+pytest-mock = "^3.12.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --cov=app --cov=src/app --cov-report=term-missing"
+markers = [
+    "e2e: marks tests as end-to-end tests (deselect with '-m \"not e2e\"')",
+    "smoke: marks tests as smoke tests for CI (deselect with '-m \"not smoke\"')",
+    "unit: marks tests as unit tests"
+]
