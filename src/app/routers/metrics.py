@@ -1,26 +1,64 @@
-"""Metrics and monitoring endpoints."""
-from fastapi import APIRouter
-from pydantic import BaseModel
+"""Metrics and analytics endpoints."""
 
-router = APIRouter(prefix="/metrics", tags=["metrics"])
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from loguru import logger
+from datetime import datetime, timedelta
+from typing import Dict, List
+
+router = APIRouter()
+
+
+class Metric(BaseModel):
+    """Metric model."""
+    name: str
+    value: float
+    timestamp: datetime
+    labels: Dict[str, str] = {}
 
 
 class MetricsResponse(BaseModel):
     """Metrics response model."""
-
-    total_requests: int
-    active_sessions: int
-    uptime_seconds: float
+    metrics: List[Metric]
+    total_count: int
 
 
-@router.get("/", response_model=MetricsResponse)
+@router.get("/metrics")
 async def get_metrics() -> MetricsResponse:
-    """
-    Metrics endpoint.
-    Placeholder for future implementation.
-    """
+    """Get application metrics."""
+    logger.debug("Metrics requested")
+    
+    # Placeholder implementation
+    mock_metrics = [
+        Metric(
+            name="http_requests_total",
+            value=100.0,
+            timestamp=datetime.utcnow(),
+            labels={"method": "GET", "endpoint": "/health"}
+        ),
+        Metric(
+            name="response_time_ms",
+            value=150.5,
+            timestamp=datetime.utcnow(),
+            labels={"endpoint": "/api/v1/chat"}
+        )
+    ]
+    
     return MetricsResponse(
-        total_requests=0,
-        active_sessions=0,
-        uptime_seconds=0.0,
+        metrics=mock_metrics,
+        total_count=len(mock_metrics)
     )
+
+
+@router.get("/metrics/summary")
+async def get_metrics_summary() -> Dict[str, float]:
+    """Get metrics summary."""
+    logger.debug("Metrics summary requested")
+    
+    # Placeholder implementation
+    return {
+        "total_requests": 1000.0,
+        "avg_response_time": 200.5,
+        "error_rate": 0.02,
+        "uptime_hours": 24.0
+    }

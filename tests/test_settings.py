@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from app.config import Settings, get_settings
+from app.config import Settings
 
 
 class TestSettings:
@@ -14,66 +14,52 @@ class TestSettings:
         """Test that default settings are loaded correctly."""
         settings = Settings()
         
-        assert settings.app_name == "FastAPI Service"
-        assert settings.app_version == "0.1.0"
-        assert settings.environment == "development"
-        assert settings.host == "0.0.0.0"
-        assert settings.port == 8000
-        assert settings.debug is False
-        assert settings.log_level == "INFO"
+        assert settings.bot_token == "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+        assert settings.webhook_url == "http://localhost:8000/webhook"
+        assert settings.webhook_secret == "test_secret"
+        assert settings.api_host == "0.0.0.0"
+        assert settings.api_port == 8000
+        assert settings.rate_limit_requests == 10
+        assert settings.rate_limit_period == 60
 
     def test_environment_override(self):
         """Test that environment variables override defaults."""
         with patch.dict(os.environ, {
-            "APP_NAME": "Test Service",
-            "APP_VERSION": "1.0.0",
-            "ENVIRONMENT": "production",
-            "PORT": "9000",
-            "DEBUG": "true",
-            "LOG_LEVEL": "DEBUG",
+            "BOT_TOKEN": "test_token",
+            "WEBHOOK_URL": "http://test.com/webhook",
+            "WEBHOOK_SECRET": "test_secret",
+            "API_HOST": "127.0.0.1",
+            "API_PORT": "9000",
+            "RATE_LIMIT_REQUESTS": "20",
+            "RATE_LIMIT_PERIOD": "120",
         }):
-            # Clear the cache to force reload
-            get_settings.cache_clear()
-            settings = get_settings()
+            settings = Settings()
             
-            assert settings.app_name == "Test Service"
-            assert settings.app_version == "1.0.0"
-            assert settings.environment == "production"
-            assert settings.port == 9000
-            assert settings.debug is True
-            assert settings.log_level == "DEBUG"
-            
-            # Clean up cache after test
-            get_settings.cache_clear()
+            assert settings.bot_token == "test_token"
+            assert settings.webhook_url == "http://test.com/webhook"
+            assert settings.webhook_secret == "test_secret"
+            assert settings.api_host == "127.0.0.1"
+            assert settings.api_port == 9000
+            assert settings.rate_limit_requests == 20
+            assert settings.rate_limit_period == 120
 
-    def test_settings_caching(self):
-        """Test that settings are cached properly."""
-        settings1 = get_settings()
-        settings2 = get_settings()
+    def test_settings_instantiation(self):
+        """Test that settings can be instantiated multiple times."""
+        settings1 = Settings()
+        settings2 = Settings()
         
-        # Should be the same instance due to caching
-        assert settings1 is settings2
+        # Should be different instances but same values
+        assert settings1 is not settings2
+        assert settings1.bot_token == settings2.bot_token
 
-    def test_cors_origins_default(self):
-        """Test default CORS origins."""
+    def test_webhook_configuration(self):
+        """Test webhook configuration defaults."""
         settings = Settings()
-        assert settings.cors_origins == ["*"]
+        assert settings.webhook_url == "http://localhost:8000/webhook"
+        assert settings.webhook_secret == "test_secret"
 
-    def test_api_prefix_default(self):
-        """Test default API prefix."""
+    def test_rate_limiting_defaults(self):
+        """Test rate limiting defaults."""
         settings = Settings()
-        assert settings.api_v1_prefix == "/api/v1"
-
-    def test_environment_values(self):
-        """Test that environment accepts only valid values."""
-        # Valid environments
-        valid_envs = ["development", "staging", "production"]
-        
-        for env in valid_envs:
-            with patch.dict(os.environ, {"ENVIRONMENT": env}):
-                settings = Settings()
-                assert settings.environment == env
-
-    def teardown_method(self):
-        """Clear settings cache after each test."""
-        get_settings.cache_clear()
+        assert settings.rate_limit_requests == 10
+        assert settings.rate_limit_period == 60

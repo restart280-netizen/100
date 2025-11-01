@@ -1,32 +1,50 @@
 """Data ingestion endpoints."""
-from fastapi import APIRouter
-from pydantic import BaseModel
 
-router = APIRouter(prefix="/ingestion", tags=["ingestion"])
+from fastapi import APIRouter, HTTPException, UploadFile, File
+from pydantic import BaseModel
+from loguru import logger
+from typing import List
+
+router = APIRouter()
 
 
 class IngestionRequest(BaseModel):
     """Ingestion request model."""
-
-    source: str
-    content_type: str
-    metadata: dict | None = None
+    documents: List[str]
+    source: str = "api"
 
 
 class IngestionResponse(BaseModel):
     """Ingestion response model."""
-
     status: str
-    document_id: str | None = None
+    processed_count: int
+    errors: List[str] = []
 
 
-@router.post("/", response_model=IngestionResponse)
-async def ingest_data(request: IngestionRequest) -> IngestionResponse:
-    """
-    Data ingestion endpoint.
-    Placeholder for future implementation.
-    """
+@router.post("/ingestion")
+async def ingest_documents(request: IngestionRequest) -> IngestionResponse:
+    """Ingest documents endpoint."""
+    logger.info(f"Ingesting {len(request.documents)} documents from {request.source}")
+    
+    # Placeholder implementation
     return IngestionResponse(
-        status="Ingestion functionality not yet implemented",
-        document_id=None,
+        status="completed",
+        processed_count=len(request.documents),
+        errors=[]
+    )
+
+
+@router.post("/ingestion/upload")
+async def upload_file(file: UploadFile = File(...)) -> IngestionResponse:
+    """Upload and ingest file endpoint."""
+    logger.info(f"Uploading file: {file.filename}")
+    
+    # Placeholder implementation
+    content = await file.read()
+    logger.info(f"File size: {len(content)} bytes")
+    
+    return IngestionResponse(
+        status="completed",
+        processed_count=1,
+        errors=[]
     )

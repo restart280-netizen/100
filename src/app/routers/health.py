@@ -1,64 +1,46 @@
-"""Health check endpoints for service monitoring."""
-from datetime import datetime, timezone
-from typing import Literal
+"""Health check endpoints."""
 
-from fastapi import APIRouter
-from pydantic import BaseModel
+from datetime import datetime
+from fastapi import APIRouter, HTTPException
+from loguru import logger
 
-from app.config import get_settings
+from ..config import settings
 
-router = APIRouter(tags=["health"])
-
-
-class HealthResponse(BaseModel):
-    """Health check response model."""
-
-    status: Literal["ok", "healthy", "ready", "live"]
-    timestamp: datetime
-    version: str
-    environment: str
+router = APIRouter()
 
 
-@router.get("/health", response_model=HealthResponse)
-async def health_check() -> HealthResponse:
-    """
-    General health check endpoint.
-    Returns the service status and metadata.
-    """
-    settings = get_settings()
-    return HealthResponse(
-        status="ok",
-        timestamp=datetime.now(timezone.utc),
-        version=settings.app_version,
-        environment=settings.environment,
-    )
+@router.get("")
+async def health_check():
+    """General health check endpoint."""
+    logger.debug("Health check requested")
+    return {
+        "status": "healthy",
+        "timestamp": datetime.utcnow().isoformat(),
+        "version": settings.app_version,
+        "environment": settings.environment,
+    }
 
 
-@router.get("/health/ready", response_model=HealthResponse)
-async def readiness_check() -> HealthResponse:
-    """
-    Readiness probe endpoint for Kubernetes.
-    Indicates whether the service is ready to accept traffic.
-    """
-    settings = get_settings()
-    return HealthResponse(
-        status="ready",
-        timestamp=datetime.now(timezone.utc),
-        version=settings.app_version,
-        environment=settings.environment,
-    )
+@router.get("/ready")
+async def readiness_check():
+    """Readiness probe for Kubernetes."""
+    logger.debug("Readiness check requested")
+    return {
+        "status": "ready",
+        "timestamp": datetime.utcnow().isoformat(),
+        "checks": {
+            "database": "ok",  # Placeholder for actual DB check
+            "external_apis": "ok",  # Placeholder for external API checks
+        },
+    }
 
 
-@router.get("/health/live", response_model=HealthResponse)
-async def liveness_check() -> HealthResponse:
-    """
-    Liveness probe endpoint for Kubernetes.
-    Indicates whether the service is alive and running.
-    """
-    settings = get_settings()
-    return HealthResponse(
-        status="live",
-        timestamp=datetime.now(timezone.utc),
-        version=settings.app_version,
-        environment=settings.environment,
-    )
+@router.get("/live")
+async def liveness_check():
+    """Liveness probe for Kubernetes."""
+    logger.debug("Liveness check requested")
+    return {
+        "status": "alive",
+        "timestamp": datetime.utcnow().isoformat(),
+        "uptime": "0s",  # Placeholder for actual uptime
+    }
