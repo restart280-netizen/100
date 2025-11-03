@@ -13,18 +13,38 @@ shared/
 │       ├── base.py         # Base repository with common CRUD operations
 │       ├── user.py         # User and AdminUser repositories
 │       ├── channel.py      # Channel repository
+│       ├── channel_state.py # ChannelState repository
 │       ├── filter.py       # Filter repository
 │       ├── vacancy.py      # Vacancy and RawMessage repositories
 │       └── notification.py # Notification, VacancyMatch, and DedupKey repositories
-└── schemas/                # Pydantic schemas for data validation
-    ├── user.py
-    ├── channel.py
-    ├── raw_message.py
-    ├── vacancy.py
-    ├── filter.py
-    ├── notification.py
-    ├── vacancy_match.py
-    └── dedup_key.py
+├── schemas/                # Pydantic schemas for data validation
+│   ├── user.py
+│   ├── channel.py
+│   ├── channel_state.py
+│   ├── raw_message.py
+│   ├── vacancy.py
+│   ├── filter.py
+│   ├── notification.py
+│   ├── vacancy_match.py
+│   └── dedup_key.py
+└── config/                 # Configuration modules
+    └── backfill.py         # Backfill configuration
+
+services/
+└── ingest/                 # Message ingestion and backfill
+    ├── backfill.py         # Backfill service
+    ├── rate_limiter.py     # Rate limiting utilities
+    ├── metrics.py          # Metrics tracking
+    └── message_fetcher.py  # Message fetcher interface
+
+examples/
+└── backfill_example.py     # Example usage of backfill system
+
+tests/
+└── test_backfill.py        # Backfill system tests
+
+migrations/
+└── 001_add_channel_state.sql # Database migration for channel_states table
 ```
 
 ## Database Models
@@ -35,6 +55,7 @@ shared/
 
 ### Channel Models
 - **Channel**: Telegram channels being monitored for vacancies
+- **ChannelState**: Backfill checkpoint state for each channel
 
 ### Message Processing Models
 - **RawMessage**: Raw messages from channels (with unique constraint on channel_id + message_id)
@@ -225,3 +246,18 @@ To create database migrations, use Alembic or your preferred migration tool with
 - **Indexes**: Strategic indexes for query performance
 - **Unique Constraints**: Deduplication at the database level
 - **JSON Columns**: Flexible storage for metadata and parsed entities
+- **Message Backfill**: Checkpoint-based backfill system for historical messages
+
+## Message Backfill System
+
+The project includes a comprehensive backfill system for ingesting historical messages from channels. Key features:
+
+- **Checkpoint Management**: Tracks last processed message per channel for safe restarts
+- **Rate Limiting**: Respects API rate limits for both messages and channels
+- **Idempotent Inserts**: Prevents duplicate messages via database constraints
+- **Gap Detection**: Re-fetches messages around checkpoints to detect and fill gaps
+- **Failure Tracking**: Monitors and logs repeated failures with automatic retries
+- **Progress Metrics**: Exposes per-channel backfill metrics and statistics
+- **Configurable**: Environment-based configuration for all aspects
+
+See [BACKFILL.md](BACKFILL.md) for detailed documentation on the backfill system.

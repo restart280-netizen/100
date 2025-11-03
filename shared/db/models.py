@@ -86,12 +86,35 @@ class Channel(Base):
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     is_monitored = Column(Boolean, default=True, nullable=False)
-    metadata = Column(JSON, nullable=True)
+    meta_data = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     raw_messages = relationship("RawMessage", back_populates="channel", cascade="all, delete-orphan")
     filters = relationship("Filter", back_populates="channel")
+    state = relationship("ChannelState", back_populates="channel", uselist=False, cascade="all, delete-orphan")
+
+
+class ChannelState(Base):
+    __tablename__ = "channel_states"
+    __table_args__ = (
+        Index("ix_channel_states_channel_id", "channel_id", unique=True),
+        Index("ix_channel_states_last_backfill_run", "last_backfill_run"),
+    )
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    channel_id = Column(BigInteger, ForeignKey("channels.id", ondelete="CASCADE"), nullable=False, unique=True)
+    last_message_id = Column(BigInteger, nullable=True)
+    last_message_timestamp = Column(DateTime, nullable=True)
+    last_backfill_run = Column(DateTime, nullable=True)
+    backfill_depth = Column(Integer, default=100, nullable=False)
+    backfill_failure_count = Column(Integer, default=0, nullable=False)
+    last_backfill_error = Column(Text, nullable=True)
+    total_messages_backfilled = Column(BigInteger, default=0, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    channel = relationship("Channel", back_populates="state")
 
 
 class RawMessage(Base):
@@ -140,7 +163,7 @@ class Vacancy(Base):
     location = Column(String(255), nullable=True)
     skills = Column(JSON, nullable=True)
     parsed_entities = Column(JSON, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    meta_data = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -212,7 +235,7 @@ class Notification(Base):
     delivered = Column(Boolean, default=False, nullable=False)
     read = Column(Boolean, default=False, nullable=False)
     error_message = Column(Text, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    meta_data = Column(JSON, nullable=True)
 
     user = relationship("User", back_populates="notifications")
     match = relationship("VacancyMatch", back_populates="notifications")
@@ -229,6 +252,6 @@ class DedupKey(Base):
     hash = Column(String(64), unique=True, nullable=False)
     entity_type = Column(String(50), nullable=False)
     entity_id = Column(BigInteger, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    meta_data = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     expires_at = Column(DateTime, nullable=True)
