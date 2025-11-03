@@ -1,0 +1,30 @@
+version: '3.8'
+
+# Example override file for local development
+# Copy to docker-compose.override.yml and customize as needed
+# This file is automatically loaded by docker-compose
+
+services:
+  api:
+    volumes:
+      - ./services/api:/app/services/api
+    environment:
+      LOG_LEVEL: DEBUG
+
+  bot:
+    volumes:
+      - ./services/bot:/app/services/bot
+    environment:
+      LOG_LEVEL: DEBUG
+
+  ingest:
+    volumes:
+      - ./services/ingest:/app/services/ingest
+    environment:
+      LOG_LEVEL: DEBUG
+
+  worker:
+    volumes:
+      - ./services/worker:/app/services/worker
+    environment:
+      LOG_LEVEL: DEBUG
