@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+.env
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.alembic/
+celerybeat-schedule
+instance/
