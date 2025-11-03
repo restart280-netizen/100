@@ -1,0 +1,5 @@
+redis[hiredis]==5.0.1
+python-telegram-bot==20.6
+asyncio-mqtt==0.16.1
+pydantic==2.5.0
+structlog==23.2.0
