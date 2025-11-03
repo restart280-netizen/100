@@ -1,0 +1,45 @@
+# Test configuration for quick validation
+
+# Environment parameters
+context_dim: 64
+profile_dim: 16
+max_steps: 50
+compliance_penalty: -10.0
+task_completion_bonus: 20.0
+
+# Training parameters
+total_timesteps: 5000
+checkpoint_freq: 10000
+eval_freq: 2500
+n_eval_episodes: 3
+
+# PPO specific parameters
+ppo_learning_rate: 0.0003
+ppo_n_steps: 512
+ppo_batch_size: 64
+ppo_n_epochs: 5
+ppo_clip_range: 0.2
+ppo_ent_coef: 0.01
+
+# SAC specific parameters
+sac_learning_rate: 0.0003
+sac_buffer_size: 10000
+sac_learning_starts: 500
+sac_batch_size: 128
+sac_tau: 0.005
+sac_train_freq: 1
+sac_gradient_steps: 1
+
+# Common RL parameters
+gamma: 0.99
+gae_lambda: 0.95
+
+# Offline data parameters
+use_offline_data: true
+generate_synthetic_offline_data: true
+num_synthetic_trajectories: 20
+synthetic_trajectory_length: 30
+offline_buffer_size: 10000
+
+# Curriculum learning
+use_curriculum: false
