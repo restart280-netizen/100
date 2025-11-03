@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    container_name: ai-legal-assistant
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONPATH=/app/src
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - FAISS_SERVICE_URL=http://faiss:8000
+    depends_on:
+      - redis
+      - faiss
+    ports:
+      - "8000:8000"
+    networks:
+      - ai-legal-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: ai-legal-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ai-legal-net
+    command: redis-server --appendonly yes
+
+  faiss:
+    image: python:3.11-slim
+    container_name: ai-legal-faiss
+    ports:
+      - "8001:8000"
+    networks:
+      - ai-legal-net
+    command: >
+      sh -c "pip install fastapi uvicorn &&
+             python -c 'from fastapi import FastAPI; app = FastAPI(); @app.get(\"/health\"); def health(): return {\"status\": \"healthy\"}; import uvicorn; uvicorn.run(app, host=\"0.0.0.0\", port=8000)'"
+
+volumes:
+  redis-data:
+
+networks:
+  ai-legal-net:
+    driver: bridge
