@@ -9,12 +9,21 @@ import os
 from unittest.mock import patch, Mock, MagicMock
 from datetime import datetime
 
-from config.storage_client import get_storage_client
-from config.aws_config import initialize_from_terraform_outputs
+from config.storage_client import get_storage_client, reset_storage_client
+from config.aws_config import initialize_from_terraform_outputs, reset_aws_config
 
 
 class TestIntegration:
     """Integration tests for the storage infrastructure."""
+    
+    @pytest.fixture(autouse=True)
+    def reset_configs_fixture(self):
+        """Reset configuration between tests."""
+        reset_storage_client()
+        reset_aws_config()
+        yield
+        reset_storage_client()
+        reset_aws_config()
     
     @pytest.fixture
     def mock_terraform_outputs(self):
@@ -64,8 +73,18 @@ class TestIntegration:
             else:
                 getattr(mock_s3_client, method).return_value = response
         
+        # Mock STS client for role assumption
+        mock_sts_client = Mock()
+        mock_sts_client.assume_role.return_value = {
+            'Credentials': {
+                'AccessKeyId': 'test-key',
+                'SecretAccessKey': 'test-secret',
+                'SessionToken': 'test-token'
+            }
+        }
+        
         mock_session = Mock()
-        mock_session.client.return_value = mock_s3_client
+        mock_session.client.side_effect = lambda service, config=None: mock_sts_client if service == 'sts' else mock_s3_client
         mock_session.resource.return_value = mock_s3_resource
         mock_boto3.Session.return_value = mock_session
         
@@ -114,15 +133,25 @@ class TestIntegration:
         mock_s3_client = Mock()
         mock_s3_client.head_bucket.side_effect = Exception("Connection error")
         
+        # Mock STS client for role assumption
+        mock_sts_client = Mock()
+        mock_sts_client.assume_role.return_value = {
+            'Credentials': {
+                'AccessKeyId': 'test-key',
+                'SecretAccessKey': 'test-secret',
+                'SessionToken': 'test-token'
+            }
+        }
+        
         mock_session = Mock()
-        mock_session.client.return_value = mock_s3_client
+        mock_session.client.side_effect = lambda service, config=None: mock_sts_client if service == 'sts' else mock_s3_client
         mock_boto3.Session.return_value = mock_session
         
         # Act
         initialize_from_terraform_outputs(mock_terraform_outputs)
         storage = get_storage_client()
         
-        # Assert
+        # Assert - should fail connectivity due to mock exception
         assert storage.test_connectivity() is False
     
     @patch('config.aws_config.boto3')
@@ -142,7 +171,7 @@ class TestIntegration:
         mock_s3_client.head_bucket.return_value = {}
         
         mock_session = Mock()
-        mock_session.client.return_value = mock_s3_client
+        mock_session.client.side_effect = lambda service, config=None: mock_sts_client if service == 'sts' else mock_s3_client
         mock_boto3.Session.return_value = mock_session
         
         # Act
@@ -156,13 +185,20 @@ class TestIntegration:
         # Note: In a real test, we'd need to mock the session creation more carefully
         # This test demonstrates the integration flow
     
-    def test_configuration_validation(self):
+    @patch('config.aws_config.boto3')
+    def test_configuration_validation(self, mock_boto3):
         """Test configuration validation with missing data."""
         # Arrange
         incomplete_outputs = {
             'artifacts_bucket_name': {'value': 'test-artifacts'}
-            # Missing other required outputs
+            # Missing other required outputs and role ARN
         }
+        
+        # Set up minimal mock
+        mock_s3_client = Mock()
+        mock_session = Mock()
+        mock_session.client.return_value = mock_s3_client
+        mock_boto3.Session.return_value = mock_session
         
         # Act & Assert
         initialize_from_terraform_outputs(incomplete_outputs)
@@ -180,8 +216,18 @@ class TestIntegration:
         mock_s3_client.head_bucket.return_value = {}
         mock_s3_client.put_object.return_value = {}
         
+        # Mock STS client for role assumption
+        mock_sts_client = Mock()
+        mock_sts_client.assume_role.return_value = {
+            'Credentials': {
+                'AccessKeyId': 'test-key',
+                'SecretAccessKey': 'test-secret',
+                'SessionToken': 'test-token'
+            }
+        }
+        
         mock_session = Mock()
-        mock_session.client.return_value = mock_s3_client
+        mock_session.client.side_effect = lambda service, config=None: mock_sts_client if service == 'sts' else mock_s3_client
         mock_boto3.Session.return_value = mock_session
         
         # Act
@@ -215,8 +261,18 @@ class TestIntegration:
         mock_s3_client.head_bucket.return_value = {}
         mock_s3_client.put_object.return_value = {}
         
+        # Mock STS client for role assumption
+        mock_sts_client = Mock()
+        mock_sts_client.assume_role.return_value = {
+            'Credentials': {
+                'AccessKeyId': 'test-key',
+                'SecretAccessKey': 'test-secret',
+                'SessionToken': 'test-token'
+            }
+        }
+        
         mock_session = Mock()
-        mock_session.client.return_value = mock_s3_client
+        mock_session.client.side_effect = lambda service, config=None: mock_sts_client if service == 'sts' else mock_s3_client
         mock_boto3.Session.return_value = mock_session
         
         # Act
@@ -246,8 +302,16 @@ class TestBootstrapIntegration:
         """Test Python bootstrap script integration."""
         # Arrange
         mock_s3_client = Mock()
+        
+        # Create proper ClientError mock for 404
+        from botocore.exceptions import ClientError
+        not_found_error = ClientError(
+            error_response={'Error': {'Code': '404', 'Message': 'Not found'}},
+            operation_name='HeadBucket'
+        )
+        
         mock_s3_client.head_bucket.side_effect = [
-            Exception("404"),  # State bucket doesn't exist
+            not_found_error,  # State bucket doesn't exist
             None  # Bucket exists after creation
         ]
         mock_s3_client.create_bucket.return_value = {}
@@ -257,8 +321,15 @@ class TestBootstrapIntegration:
         mock_s3_client.put_bucket_encryption.return_value = {}
         
         mock_dynamodb_client = Mock()
+        
+        # Create proper ClientError mock for ResourceNotFoundException
+        resource_not_found_error = ClientError(
+            error_response={'Error': {'Code': 'ResourceNotFoundException', 'Message': 'Requested resource not found'}},
+            operation_name='DescribeTable'
+        )
+        
         mock_dynamodb_client.describe_table.side_effect = [
-            Exception("ResourceNotFoundException"),  # Table doesn't exist
+            resource_not_found_error,  # Table doesn't exist
             None  # Table exists after creation
         ]
         mock_dynamodb_client.create_table.return_value = {}
@@ -285,10 +356,17 @@ class TestBootstrapIntegration:
         mock_s3_client.create_bucket.assert_called_once()
         mock_dynamodb_client.create_table.assert_called_once()
     
-    def test_environment_variable_integration(self, mock_terraform_outputs):
+    @patch('config.aws_config.boto3')
+    def test_environment_variable_integration(self, mock_boto3, sample_terraform_outputs):
         """Test environment variable integration."""
+        # Arrange - minimal mock setup
+        mock_s3_client = Mock()
+        mock_session = Mock()
+        mock_session.client.return_value = mock_s3_client
+        mock_boto3.Session.return_value = mock_session
+        
         # Act
-        initialize_from_terraform_outputs(mock_terraform_outputs)
+        initialize_from_terraform_outputs(sample_terraform_outputs)
         
         # Assert
         expected_vars = [

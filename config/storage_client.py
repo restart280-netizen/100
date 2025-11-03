@@ -269,3 +269,11 @@ def get_storage_client() -> StorageClient:
     if storage_client is None:
         storage_client = StorageClient()
     return storage_client
+
+
+def reset_storage_client():
+    """
+    Reset the global storage client instance (useful for testing).
+    """
+    global storage_client
+    storage_client = None

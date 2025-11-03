@@ -126,6 +126,14 @@ def get_aws_config() -> AWSConfig:
     return aws_config
 
 
+def reset_aws_config():
+    """
+    Reset global AWS configuration instance (useful for testing).
+    """
+    global aws_config
+    aws_config = AWSConfig()
+
+
 def initialize_from_terraform_outputs(terraform_outputs: Dict[str, Any]) -> None:
     """
     Initialize AWS configuration from Terraform outputs.
@@ -134,6 +142,9 @@ def initialize_from_terraform_outputs(terraform_outputs: Dict[str, Any]) -> None
         terraform_outputs: Dictionary of Terraform outputs
     """
     global aws_config
+    
+    # Reset global config to pick up new environment variables
+    aws_config = AWSConfig()
     
     # Update bucket names from Terraform outputs
     if 'artifacts_bucket_name' in terraform_outputs:
